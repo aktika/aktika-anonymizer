@@ -4,22 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AkTIkA Anonymizer</title>
-<style>body{margin:0;background:#000;color:#f5f5f7;font:16px/1.6 system-ui,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 16px}h1{font-size:30px}a{color:#ff9a4d}</style>
+<meta name="description" content="Hide names and numbers before sending text to AI, then restore them. Works offline. Windows. · Скройте имена и номера перед отправкой в ИИ и верните обратно. · 发送给 AI 前隐藏姓名和号码，之后还原。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{--bg:#000;--text:#f5f5f7;--muted:#a1a1a6;--orange:#f26b1d;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,"SF Pro Display","Segoe UI",Roboto,"Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(900px 520px at 50% -120px,rgba(242,107,29,.28),transparent 70%),radial-gradient(700px 500px at 100% 55%,rgba(242,107,29,.10),transparent 70%),radial-gradient(600px 400px at 0% 85%,rgba(160,170,190,.07),transparent 70%);background-repeat:no-repeat}
+a{color:var(--orange);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+/* язык: по умолчанию английский, пока скрипт не выбрал свой */
+body:not([data-lang]) .t:not([lang=en]){display:none}
+body[data-lang=en] .t:not([lang=en]){display:none}
+body[data-lang=ru] .t:not([lang=ru]){display:none}
+body[data-lang=zh] .t:not([lang=zh]){display:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text)}
+.brand img{width:30px;height:30px;border-radius:8px}
+.langs{display:flex;gap:6px}
+.langs button{background:var(--glass);border:1px solid var(--line);color:var(--muted);padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;backdrop-filter:blur(12px)}
+.langs button[aria-pressed=true]{color:#fff;border-color:var(--orange);background:rgba(242,107,29,.18)}
+.hero{text-align:center;padding:56px 0 28px}
+.hero .icon{width:120px;height:120px;border-radius:28px;box-shadow:0 0 0 1px var(--line),0 24px 80px rgba(242,107,29,.35)}
+h1{font-size:clamp(36px,7vw,68px);line-height:1.05;margin:26px 0 14px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 20%,#9a9ca3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(19px,3.2vw,26px);line-height:1.35;max-width:760px;margin:0 auto;color:#e6e6ea;font-weight:500}
+.sub{color:var(--muted);margin:14px auto 0;max-width:640px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:34px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:600;font-size:17px;border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(14px)}
+.btn:hover{text-decoration:none;border-color:rgba(255,255,255,.3)}
+.btn.primary{background:linear-gradient(180deg,#ff8a3d,var(--orange) 55%,#d4570f);border-color:transparent;color:#fff;box-shadow:0 10px 40px rgba(242,107,29,.35)}
+.price{color:var(--muted);font-size:15px;margin-top:10px}
+section{padding:54px 0}
+h2{font-size:clamp(28px,4.6vw,44px);line-height:1.1;margin:0 0 10px;text-align:center;font-weight:700;letter-spacing:-.01em;background:linear-gradient(180deg,#fff 25%,#9a9ca3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kick{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 34px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:16px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(242,107,29,.18);border:1px solid rgba(242,107,29,.5);color:#ffb487;font-weight:700;margin-bottom:12px}
+.shots{display:grid;gap:22px;grid-template-columns:repeat(2,1fr)}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.shot figcaption{color:var(--muted);font-size:15px;text-align:center;margin-top:10px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:28px;padding:36px;text-align:center;backdrop-filter:blur(18px)}
+.panel p{max-width:660px;margin:8px auto 18px;color:#d0d0d5}
+.note{color:var(--muted);font-size:15px;max-width:760px;margin:0 auto;text-align:center}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:15px;text-align:center}
+footer a{margin:0 10px}
+@media(max-width:600px){.hero{padding-top:30px}.panel{padding:26px 18px}.shots{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<main>
-<h1>AkTIkA Anonymizer</h1>
-<p>Hide personal data before sending text to AI, then restore it. Works on your device.<br>
-Скройте личные данные перед отправкой в ИИ и верните их обратно. Работает на вашем устройстве.<br>
-发送给 AI 之前隐藏个人信息，之后还原。在您的设备上运行。</p>
-<p><a href="https://apps.microsoft.com/detail/9N4M5K97VK98" style="display:inline-block;padding:10px 20px;border-radius:24px;background:#f26b1d;color:#000;font-weight:600;text-decoration:none">Microsoft Store · Windows</a></p>
-<ul>
-<li><a href="business.html">For companies · Для компаний · 企业版</a></li>
-<li><a href="privacy.html">Privacy Policy · Политика конфиденциальности · 隐私政策</a></li>
-<li><a href="terms.html">Terms of Use · Условия использования · 使用条款</a></li>
-</ul>
-<p>AkTIkA Code · Pleshakov Aktugan · <a href="mailto:aktikacode@gmail.com">aktikacode@gmail.com</a></p>
-</main>
+<div class="wrap">
+<nav>
+  <span class="brand"><img src="img/icon.png" alt=""> AkTIkA Anonymizer</span>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-set="en">EN</button><button data-set="ru">RU</button><button data-set="zh">中文</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <img class="icon" src="img/icon.png" alt="AkTIkA Anonymizer">
+  <h1>AkTIkA Anonymizer</h1>
+  <p class="lead">
+    <span class="t" lang="en">Hide names and numbers before sending text to AI. Then bring them back.</span>
+    <span class="t" lang="ru">Скройте имена и номера перед отправкой в ИИ. И верните обратно.</span>
+    <span class="t" lang="zh">发送给 AI 之前隐藏姓名和号码，之后再还原。</span>
+  </p>
+  <p class="sub">
+    <span class="t" lang="en">Everything happens on your device — your documents never leave it. For Windows; an Android version is coming.</span>
+    <span class="t" lang="ru">Всё происходит на вашем устройстве — документы никуда не уходят. Для Windows, версия для Android готовится.</span>
+    <span class="t" lang="zh">一切都在您的设备上完成，文档不会离开设备。适用于 Windows，Android 版即将推出。</span>
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="https://apps.microsoft.com/detail/9N4M5K97VK98">
+      <span class="t" lang="en">Get it in Microsoft Store</span><span class="t" lang="ru">Получить в Microsoft Store</span><span class="t" lang="zh">在 Microsoft Store 获取</span>
+    </a>
+    <a class="btn" href="business.html">
+      <span class="t" lang="en">For companies</span><span class="t" lang="ru">Для компаний</span><span class="t" lang="zh">企业版</span>
+    </a>
+  </div>
+  <div class="price">
+    <span class="t" lang="en">One-time purchase, $29.99 (price in your currency in the Store). No subscription.</span>
+    <span class="t" lang="ru">Разовая покупка, 29,99 $ (в Store — в вашей валюте). Без подписки.</span>
+    <span class="t" lang="zh">一次性购买，29.99 美元（商店中显示当地货币）。无订阅。</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="t" lang="en">How it works</span><span class="t" lang="ru">Как это работает</span><span class="t" lang="zh">使用方法</span></h2>
+  <p class="kick">
+    <span class="t" lang="en">Four steps, a minute of your time.</span><span class="t" lang="ru">Четыре шага, минута времени.</span><span class="t" lang="zh">四个步骤，只需一分钟。</span>
+  </p>
+  <div class="grid">
+    <div class="card"><div class="num">1</div>
+      <h3><span class="t" lang="en">Paste or open</span><span class="t" lang="ru">Вставьте или откройте</span><span class="t" lang="zh">粘贴或打开</span></h3>
+      <p><span class="t" lang="en">Paste a text or open Word, Excel, PDF or a text file.</span><span class="t" lang="ru">Вставьте текст или откройте Word, Excel, PDF или текстовый файл.</span><span class="t" lang="zh">粘贴文本，或打开 Word、Excel、PDF 或文本文件。</span></p></div>
+    <div class="card"><div class="num">2</div>
+      <h3><span class="t" lang="en">Check what was found</span><span class="t" lang="ru">Проверьте найденное</span><span class="t" lang="zh">检查识别结果</span></h3>
+      <p><span class="t" lang="en">Where the app is unsure it asks you: remove or keep. Tap a word to hide anything it missed.</span><span class="t" lang="ru">Где программа сомневается, она спросит: убрать или оставить. Нажмите на слово, чтобы скрыть пропущенное.</span><span class="t" lang="zh">不确定时程序会询问您：隐藏还是保留。点按文字即可隐藏遗漏的内容。</span></p></div>
+    <div class="card"><div class="num">3</div>
+      <h3><span class="t" lang="en">Send the safe text</span><span class="t" lang="ru">Отправьте безопасный текст</span><span class="t" lang="zh">发送安全文本</span></h3>
+      <p><span class="t" lang="en">Real values become placeholders like [PERSON_1] and [PHONE_1].</span><span class="t" lang="ru">Настоящие значения заменены метками вроде [PERSON_1] и [PHONE_1].</span><span class="t" lang="zh">真实内容被 [PERSON_1]、[PHONE_1] 之类的占位符代替。</span></p></div>
+    <div class="card"><div class="num">4</div>
+      <h3><span class="t" lang="en">Restore the reply</span><span class="t" lang="ru">Верните данные</span><span class="t" lang="zh">还原回复</span></h3>
+      <p><span class="t" lang="en">Paste the AI's answer back and the real data returns — even if the AI slightly changed the placeholders.</span><span class="t" lang="ru">Вставьте ответ ИИ — настоящие данные вернутся, даже если ИИ слегка изменил метки.</span><span class="t" lang="zh">粘贴 AI 的回答，真实信息即可还原，即使 AI 略微改动了占位符。</span></p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="t" lang="en">Built for real documents</span><span class="t" lang="ru">Для настоящих документов</span><span class="t" lang="zh">为真实文档而生</span></h2>
+  <p class="kick">
+    <span class="t" lang="en">Contracts, tables, letters — and nothing leaves your computer.</span><span class="t" lang="ru">Договоры, таблицы, письма — и ничего не покидает компьютер.</span><span class="t" lang="zh">合同、表格、信函，数据不会离开您的电脑。</span>
+  </p>
+  <div class="grid">
+    <div class="card"><h3><span class="t" lang="en">Offline and private</span><span class="t" lang="ru">Без интернета</span><span class="t" lang="zh">离线与隐私</span></h3>
+      <p><span class="t" lang="en">No accounts, no ads, no analytics. The Android build asks for no internet permission.</span><span class="t" lang="ru">Без учётных записей, рекламы и статистики. Версия для Android не запрашивает доступ в интернет.</span><span class="t" lang="zh">无账户、无广告、无统计。Android 版不申请联网权限。</span></p></div>
+    <div class="card"><h3>Word · Excel · PDF</h3>
+      <p><span class="t" lang="en">DOCX, XLSX, PDF with text, TXT, MD and CSV. Word and Excel keep their layout; hidden author and link details are removed.</span><span class="t" lang="ru">DOCX, XLSX, PDF с текстом, TXT, MD и CSV. Word и Excel сохраняют оформление, скрытые сведения об авторе и ссылках удаляются.</span><span class="t" lang="zh">支持 DOCX、XLSX、含文字的 PDF、TXT、MD 和 CSV。Word 与 Excel 保持版式，并清除隐藏的作者和链接信息。</span></p></div>
+    <div class="card"><h3><span class="t" lang="en">Local AI model</span><span class="t" lang="ru">Модель ИИ на компьютере</span><span class="t" lang="zh">本地 AI 模型</span></h3>
+      <p><span class="t" lang="en">Windows adds an advanced search for names and organizations. It runs on your PC, offline.</span><span class="t" lang="ru">В Windows есть расширенный поиск имён и организаций. Работает на вашем компьютере, без интернета.</span><span class="t" lang="zh">Windows 版提供姓名和机构的高级查找，在您的电脑上离线运行。</span></p></div>
+    <div class="card"><h3>EN · RU · 中文</h3>
+      <p><span class="t" lang="en">Documents and interface in English, Russian and Chinese. Add your own words, like project code names.</span><span class="t" lang="ru">Документы и интерфейс на русском, английском и китайском. Добавляйте свои слова, например названия проектов.</span><span class="t" lang="zh">文档与界面支持中文、英文和俄文。可添加自己的词语，如项目代号。</span></p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="t" lang="en">See it in action</span><span class="t" lang="ru">Как это выглядит</span><span class="t" lang="zh">界面预览</span></h2>
+  <p class="kick"> </p>
+  <div class="shots">
+    <figure class="shot">
+      <img class="t" lang="en" src="img/en-1-input.jpg" alt="Input screen"><img class="t" lang="ru" src="img/ru-1-input.jpg" alt="Экран ввода"><img class="t" lang="zh" src="img/zh-1-input.jpg" alt="输入界面">
+      <figcaption><span class="t" lang="en">Paste a text or open a file</span><span class="t" lang="ru">Вставьте текст или откройте файл</span><span class="t" lang="zh">粘贴文本或打开文件</span></figcaption></figure>
+    <figure class="shot">
+      <img class="t" lang="en" src="img/en-2-review.jpg" alt="Review screen"><img class="t" lang="ru" src="img/ru-2-review.jpg" alt="Проверка найденного"><img class="t" lang="zh" src="img/zh-2-review.jpg" alt="检查界面">
+      <figcaption><span class="t" lang="en">Review what was found</span><span class="t" lang="ru">Проверьте найденное</span><span class="t" lang="zh">检查识别结果</span></figcaption></figure>
+    <figure class="shot">
+      <img class="t" lang="en" src="img/en-3-result.jpg" alt="Result screen"><img class="t" lang="ru" src="img/ru-3-result.jpg" alt="Результат"><img class="t" lang="zh" src="img/zh-3-result.jpg" alt="结果界面">
+      <figcaption><span class="t" lang="en">Safe text with placeholders</span><span class="t" lang="ru">Безопасный текст с метками</span><span class="t" lang="zh">带占位符的安全文本</span></figcaption></figure>
+    <figure class="shot">
+      <img class="t" lang="en" src="img/en-4-restore.jpg" alt="Restore screen"><img class="t" lang="ru" src="img/ru-4-restore.jpg" alt="Возврат данных"><img class="t" lang="zh" src="img/zh-4-restore.jpg" alt="还原界面">
+      <figcaption><span class="t" lang="en">Restore the real data</span><span class="t" lang="ru">Верните настоящие данные</span><span class="t" lang="zh">还原真实数据</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="panel">
+    <h2><span class="t" lang="en">For teams and companies</span><span class="t" lang="ru">Для команд и компаний</span><span class="t" lang="zh">团队与企业</span></h2>
+    <p><span class="t" lang="en">Packs of 10, 50 and 100 seats, with a one-time payment. No server, no telemetry.</span><span class="t" lang="ru">Пакеты на 10, 50 и 100 мест, разовая оплата. Без сервера и телеметрии.</span><span class="t" lang="zh">提供 10、50、100 席位套餐，一次性付款。无服务器、无遥测。</span></p>
+    <a class="btn primary" href="business.html"><span class="t" lang="en">See company packs</span><span class="t" lang="ru">Смотреть пакеты для компаний</span><span class="t" lang="zh">查看企业套餐</span></a>
+  </div>
+</section>
+
+<p class="note">
+  <span class="t" lang="en">Automatic search cannot guarantee that everything is found. Always check the result before sending it. Scanned PDFs (pages that are pictures) are not recognized yet.</span>
+  <span class="t" lang="ru">Автоматический поиск не гарантирует, что найдено всё. Всегда проверяйте результат перед отправкой. Сканы PDF (страницы-картинки) пока не распознаются.</span>
+  <span class="t" lang="zh">自动识别无法保证找出所有信息。发送前请务必检查结果。扫描版 PDF（整页为图片）暂时无法识别。</span>
+</p>
+</div>
+
+<footer>
+  <div class="wrap">
+    <a href="privacy.html"><span class="t" lang="en">Privacy Policy</span><span class="t" lang="ru">Политика конфиденциальности</span><span class="t" lang="zh">隐私政策</span></a>
+    <a href="terms.html"><span class="t" lang="en">Terms of Use</span><span class="t" lang="ru">Условия использования</span><span class="t" lang="zh">使用条款</span></a>
+    <a href="mailto:aktikacode@gmail.com">aktikacode@gmail.com</a>
+    <div style="margin-top:14px">AkTIkA Code · Pleshakov Aktugan</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document.body, saved=null;
+  try{saved=localStorage.getItem('lang')}catch(e){}
+  var nav=(navigator.language||'en').toLowerCase();
+  var lang=saved||(nav.indexOf('ru')===0?'ru':nav.indexOf('zh')===0?'zh':'en');
+  function set(l){
+    d.setAttribute('data-lang',l);document.documentElement.lang=l;
+    var b=document.querySelectorAll('.langs button');
+    for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].getAttribute('data-set')===l?'true':'false');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  var btn=document.querySelectorAll('.langs button');
+  for(var i=0;i<btn.length;i++)btn[i].addEventListener('click',function(){set(this.getAttribute('data-set'))});
+  set(lang);
+})();
+</script>
 </body>
 </html>
